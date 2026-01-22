@@ -112,14 +112,14 @@ app.get('/api/meses', (req, res) => {
 // GET /api/abastecimentos - Consultar com filtros
 app.get('/api/abastecimentos', (req, res) => {
   try {
-    const { mes, placa, motorista, data_inicio, data_fim } = req.query;
+    let { mes, placa, motorista, data_inicio, data_fim } = req.query;
 
+    // Se não forneceu mês, usar o mês/ano atual
     if (!mes) {
-      return res.status(400).json({
-        erro: 'Parâmetro "mes" obrigatório',
-        formato: 'YYYY-MM (ex: 2026-01)',
-        dica: 'Use GET /api/meses para listar meses disponíveis'
-      });
+      const agora = new Date();
+      const ano = agora.getFullYear();
+      const mesAtual = String(agora.getMonth() + 1).padStart(2, '0');
+      mes = `${ano}-${mesAtual}`;
     }
 
     // Ler dados do mês
