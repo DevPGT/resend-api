@@ -222,8 +222,10 @@ app.get('/api/status', (req, res) => {
 // POST /api/update - Atualizar dados de novos emails (Manual)
 app.post('/api/update', async (req, res) => {
   try {
-    console.log(`[${new Date().toLocaleString()}] Coleta manual acionada via API`);
-    const resultado = await coletarDados(false, 10);
+    const { forceUpdate } = req.query;
+    const force = forceUpdate === 'true';
+    console.log(`[${new Date().toLocaleString()}] Coleta manual acionada via API${force ? ' (ForceUpdate)' : ''}`);
+    const resultado = await coletarDados(false, 10, force);
 
     res.json({
       sucesso: resultado.sucesso,
@@ -256,5 +258,6 @@ app.listen(PORT, () => {
   console.log(`  GET  http://localhost:${PORT}/api/abastecimentos?mes=2026-01&motorista=JOEL`);
   console.log(`  GET  http://localhost:${PORT}/api/abastecimentos?mes=2026-01&data_inicio=20/01/2026&data_fim=22/01/2026`);
   console.log(`  POST http://localhost:${PORT}/api/update`);
+  console.log(`  POST http://localhost:${PORT}/api/update?forceUpdate=true (busca 1000 emails)`);
   console.log(`\n`);
 });

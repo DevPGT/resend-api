@@ -104,14 +104,20 @@ function salvarDadosMes(nomeArquivo, dados) {
   fs.writeFileSync(nomeArquivo, JSON.stringify(conteudo, null, 2), 'utf-8');
 }
 
-export async function coletarDados(verbose = true, limite = 10) {
+export async function coletarDados(verbose = true, limite = 10, forceUpdate = false) {
+  // Se forceUpdate for true, buscar 1000 emails
+  const limiteReal = forceUpdate ? 1000 : limite;
+  
   if (verbose) {
     console.log(`[${new Date().toLocaleString()}] Processando emails de origem: ${ORIGEM_EMAIL}`);
+    if (forceUpdate) {
+      console.log(`⚡ ForceUpdate ativado - buscando ${limiteReal} emails`);
+    }
   }
   
   // 1. Listar os últimos N emails recebidos
   const { data: emailList, error: listError } = await resend.emails.receiving.list({ 
-    limit: limite 
+    limit: limiteReal 
   });
 
   if (listError) {
